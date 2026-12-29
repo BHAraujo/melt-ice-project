@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomar · Novo pedido</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f2ea;
+      --surface: #fffdf8;
+      --ink: #1c2a21;
+      --muted: #6c7568;
+      --line: #e5dfd1;
+      --accent: #2e5c42;
+      --accent-ink: #ffffff;
+      --accent-soft: #e3ece4;
+      --warm: #e5a13a;
+      --danger: #b4432f;
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(28, 42, 33, .04), 0 8px 24px rgba(28, 42, 33, .06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+
+    /* ===== Layout ===== */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 40px; border-bottom: 1px solid var(--line);
+      background: rgba(245, 242, 234, .85); backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; font-size: 18px; }
+    .api-status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: #3d9a5f; box-shadow: 0 0 0 4px rgba(61, 154, 95, .15); }
+    .dot.err { background: var(--danger); box-shadow: 0 0 0 4px rgba(180, 67, 47, .15); }
+
+    .page {
+      max-width: 1240px; margin: 0 auto; padding: 36px 40px 80px;
+      display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-items: start;
+    }
+
+    .intro h1 { font-size: 40px; line-height: 1.1; }
+    .intro p { color: var(--muted); margin: 10px 0 0; max-width: 520px; }
+
+    /* ===== Seções ===== */
+    .section {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 28px; margin-top: 24px; box-shadow: var(--shadow);
+    }
+    .section-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+    .step { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 3px 10px; border-radius: 99px; }
+    .section-head h2 { font-size: 22px; }
+
+    .field + .field { margin-top: 22px; }
+    .label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .label .req { color: var(--danger); margin-left: 2px; }
+
+    .input {
+      width: 100%; padding: 13px 16px; font: inherit; color: var(--ink);
+      background: var(--bg); border: 1.5px solid transparent; border-radius: 12px;
+      transition: border-color .15s, background .15s, box-shadow .15s;
+    }
+    .input:hover { background: #efebe1; }
+    .input:focus { outline: none; border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 4px var(--accent-soft); }
+
+    /* ===== Chips (radio buttons) ===== */
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip input { position: absolute; opacity: 0; pointer-events: none; }
+    .chip span {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px;
+      border: 1.5px solid var(--line); border-radius: 99px; background: var(--surface);
+      font-size: 14px; font-weight: 500; cursor: pointer; user-select: none;
+      transition: all .15s ease;
+    }
+    .chip span:hover { border-color: var(--accent); }
+    .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); transform: translateY(-1px); }
+    .chip input:focus-visible + span { box-shadow: 0 0 0 4px var(--accent-soft); }
+
+    .size-chip span { width: 64px; height: 64px; justify-content: center; border-radius: 16px; flex-direction: column; gap: 0; padding: 0; }
+    .size-chip b { font-family: 'Fraunces', serif; font-size: 22px; line-height: 1; }
+    .size-chip small { font-size: 11px; opacity: .75; }
+
+    /* ===== Frutas ===== */
+    .fruits-toolbar { display: flex; gap: 12px; margin-bottom: 18px; }
+    .fruits-toolbar .input { max-width: 280px; }
+    .fruit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+
+    .fruit-card { position: relative; }
+    .fruit-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .fruit-card label {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+      padding: 18px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface);
+      cursor: pointer; height: 100%;
+      transition: transform .18s ease, border-color .18s, box-shadow .18s;
+      animation: rise .35s ease both;
+    }
+    .fruit-card label:hover { transform: translateY(-3px); border-color: #cfc7b5; box-shadow: var(--shadow); }
+    .fruit-card input:checked + label { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .fruit-card input:focus-visible + label { box-shadow: 0 0 0 4px var(--accent-soft); border-color: var(--accent); }
+    .fruit-emoji { font-size: 38px; line-height: 1; transition: transform .25s; }
+    .fruit-card input:checked + label .fruit-emoji { transform: scale(1.15) rotate(-6deg); }
+    .fruit-card h3 { font-size: 18px; }
+    .fruit-price { font-size: 14px; color: var(--muted); }
+    .fruit-check {
+      position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent); color: #fff; font-size: 13px; display: grid; place-items: center;
+      opacity: 0; transform: scale(.5); transition: all .2s;
+    }
+    .fruit-card input:checked + label .fruit-check { opacity: 1; transform: scale(1); }
+
+    .skeleton { height: 128px; border-radius: 14px; background: linear-gradient(90deg, #ece7dc 0%, #f6f2ea 50%, #ece7dc 100%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+
+    .state-box { text-align: center; padding: 36px 20px; color: var(--muted); border: 1.5px dashed var(--line); border-radius: 14px; }
+    .state-box strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+    .state-box .actions { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+
+    /* ===== Quantidade ===== */
+    .stepper { display: inline-flex; align-items: center; background: var(--bg); border-radius: 14px; padding: 6px; gap: 4px; }
+    .stepper button {
+      width: 42px; height: 42px; border: 0; border-radius: 10px; background: var(--surface);
+      font-size: 20px; cursor: pointer; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.06);
+      transition: background .15s, transform .1s;
+    }
+    .stepper button:hover { background: var(--accent-soft); }
+    .stepper button:active { transform: scale(.92); }
+    .stepper button:disabled { opacity: .35; cursor: not-allowed; }
+    .stepper input {
+      width: 64px; text-align: center; border: 0; background: transparent; font: inherit;
+      font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; color: var(--ink);
+      -moz-appearance: textfield;
+    }
+    .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .stepper input:focus { outline: none; }
+
+    .grid-2 { display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: start; }
+
+    /* ===== Painel do pedido ===== */
+    .summary {
+      position: sticky; top: 96px;
+      background: var(--ink); color: #f3efe6; border-radius: 22px; padding: 28px;
+      box-shadow: 0 20px 50px rgba(28, 42, 33, .25); overflow: hidden;
+    }
+    .summary::before {
+      content: ''; position: absolute; width: 260px; height: 260px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(229, 161, 58, .25), transparent 70%);
+      top: -110px; right: -90px; pointer-events: none;
+    }
+    .summary h2 { font-size: 24px; position: relative; }
+    .summary-sub { font-size: 13px; color: #a9b3a6; margin-top: 4px; }
+
+    .summary-fruit {
+      display: flex; align-items: center; gap: 14px; margin: 22px 0 18px; padding: 16px;
+      background: rgba(255, 255, 255, .06); border-radius: 14px; position: relative;
+    }
+    .summary-fruit .emoji { font-size: 40px; line-height: 1; }
+    .summary-fruit .name { font-family: 'Fraunces', serif; font-size: 20px; }
+    .summary-fruit .unit { font-size: 13px; color: #a9b3a6; }
+    .summary-fruit.empty .name { color: #a9b3a6; font-family: 'Inter', sans-serif; font-size: 14px; }
+
+    .rows { list-style: none; margin: 0; padding: 0; }
+    .rows li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, .08); font-size: 14px; }
+    .rows li span:first-child { color: #a9b3a6; }
+    .rows li span:last-child { text-align: right; font-weight: 500; }
+    .rows .placeholder { color: #6f7a6c; font-weight: 400; }
+
+    .total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 18px; }
+    .total span { color: #a9b3a6; font-size: 14px; }
+    .total strong { font-family: 'Fraunces', serif; font-size: 34px; color: var(--warm); }
+    .bump { animation: bump .35s ease; }
+
+    .checklist { margin: 20px 0; padding: 14px 16px; background: rgba(255, 255, 255, .05); border-radius: 12px; }
+    .checklist-title { font-size: 12px; color: #a9b3a6; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .progress { height: 4px; background: rgba(255, 255, 255, .1); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .progress div { height: 100%; width: 0; background: var(--warm); transition: width .3s ease; }
+    .checklist ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 13px; }
+    .checklist li { color: #6f7a6c; transition: color .2s; }
+    .checklist li::before { content: '○ '; }
+    .checklist li.done { color: #dfe7dc; }
+    .checklist li.done::before { content: '● '; color: var(--warm); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 20px; border-radius: 12px; border: 0; font: inherit; font-weight: 600; cursor: pointer;
+      transition: transform .1s, opacity .15s, background .15s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { width: 100%; padding: 16px; background: var(--warm); color: var(--ink); font-size: 15px; }
+    .btn-primary:hover:not(:disabled) { background: #efb050; }
+    .btn-primary:disabled { opacity: .35; cursor: not-allowed; }
+    .btn-ghost { background: var(--accent-soft); color: var(--accent); }
+    .btn-ghost:hover { background: #d5e3d7; }
+    .btn-link { background: none; color: #a9b3a6; font-size: 13px; width: 100%; margin-top: 8px; padding: 8px; }
+    .btn-link:hover { color: #f3efe6; }
+
+    .spinner { width: 16px; height: 16px; border: 2px solid rgba(28, 42, 33, .3); border-top-color: var(--ink); border-radius: 50%; animation: spin .7s linear infinite; }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translate(-50%, 20px);
+      background: var(--ink); color: #f3efe6; padding: 14px 22px; border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .2); font-size: 14px; opacity: 0; pointer-events: none;
+      transition: all .25s ease; z-index: 50; max-width: calc(100vw - 40px);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.error { background: var(--danger); }
+
+    /* ===== Animações ===== */
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    @keyframes bump { 40% { transform: scale(1.08); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    /* ===== Responsivo ===== */
+    @media (max-width: 980px) {
+      .page { grid-template-columns: 1fr; padding: 24px 20px 60px; }
+      .summary { position: static; }
+      .topbar { padding: 16px 20px; }
+      .intro h1 { font-size: 32px; }
+    }
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; gap: 22px; }
+      .section { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">🍃</div> Pomar</div>
+    <div class="api-status"><span class="dot" id="apiDot"></span><span id="apiText">Conectando à API…</span></div>
+    
+  </header>
+
+  <main class="page">
+    <!-- ===== Coluna esquerda: formulário ===== -->
+    <form id="orderForm" novalidate>
+      <div class="intro">
+        <h1>Novo pedido</h1>
+        <p>Escolha a fruta, informe os dados do cliente e acompanhe o resumo ao lado em tempo real.</p>
+      </div>
+
+      <!-- Passo 1: Cliente -->
+      <section class="section">
+        <div class="section-head"><span class="step">Passo 1</span><h2>Cliente</h2></div>
+
+        <div class="field">
+          <label class="label" for="clientName">Nome do cliente<span class="req">*</span></label>
+          <input class="input" id="clientName" name="clientName" type="text" placeholder="Ex: Ana Souza" autocomplete="off" maxlength="80" />
+        </div>
+
+        <div class="field">
+          <span class="label">Gênero do cliente<span class="req">*</span></span>
+          <div class="chips" role="radiogroup" aria-label="Gênero do cliente">
+            <label class="chip"><input type="radio" name="clientGender" value="Masculino" /><span>Masculino</span></label>
+            <label class="chip"><input type="radio" name="clientGender" value="Feminino" /><span>Feminino</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Passo 2: Fruta -->
+      <section class="section">
+        <div class="section-head"><span class="step">Passo 2</span><h2>Escolha a fruta</h2></div>
+
+        <div class="fruits-toolbar">
+          <input class="input" id="fruitSearch" type="search" placeholder="Buscar fruta…" aria-label="Buscar fruta" />
+        </div>
+        <div id="fruitArea" role="radiogroup" aria-label="Frutas disponíveis"></div>
+      </section>
+
+      <!-- Passo 3: Detalhes -->
+      <section class="section">
+        <div class="section-head"><span class="step">Passo 3</span><h2>Detalhes do pedido</h2></div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="label" for="amount">Quantidade<span class="req">*</span></label>
+            <div class="stepper">
+              <button type="button" id="qtyMinus" aria-label="Diminuir quantidade">−</button>
+              <input id="amount" name="amount" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" />
+              <button type="button" id="qtyPlus" aria-label="Aumentar quantidade">+</button>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:0">
+            <span class="label">Tamanho<span class="req">*</span></span>
+            <div class="chips" role="radiogroup" aria-label="Tamanho">
+              <label class="chip size-chip"><input type="radio" name="size" value="P" /><span><b>P</b><small>Pequeno</small></span></label>
+              <label class="chip size-chip"><input type="radio" name="size" value="M" /><span><b>M</b><small>Médio</small></span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">Forma de pagamento<span class="req">*</span></span>
+          <div class="chips" role="radiogroup" aria-label="Forma de pagamento">
+            <label class="chip"><input type="radio" name="paymentMethod" value="PIX" /><span>⚡ PIX</span></label>
+            <label class="chip"><input type="radio" name="paymentMethod" value="CARTAO DEBITO" /><span>💳 Cartão débito</span></label>
+            <label class="chip"><input type="radio" name="paymentMethod" value="CARTAO CREDITO" /><span>💳 Cartão crédito</span></label>
+            <label class="chip"><input type="radio" name="paymentMethod" value="DINHEIRO" /><span>💵 Dinheiro</span></label>
+            <label class="chip"><input type="radio" name="paymentMethod" value="CRYPTO" /><span>🪙 Crypto</span></label>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <!-- ===== Coluna direita: resumo do pedido ===== -->
+    <aside class="summary" aria-live="polite">
+      <h2>Resumo do pedido</h2>
+      <div class="summary-sub" id="summarySub">Preencha os campos para montar o pedido</div>
+
+      <div class="summary-fruit empty" id="sumFruitBox">
+        <div class="emoji" id="sumEmoji">🧺</div>
+        <div>
+          <div class="name" id="sumFruit">Nenhuma fruta selecionada</div>
+          <div class="unit" id="sumUnit"></div>
+        </div>
+      </div>
+
+      <ul class="rows">
+        <li><span>Cliente</span><span id="sumClient" class="placeholder">—</span></li>
+        <li><span>Gênero</span><span id="sumGender" class="placeholder">—</span></li>
+        <li><span>Quantidade</span><span id="sumAmount">1</span></li>
+        <li><span>Tamanho</span><span id="sumSize" class="placeholder">—</span></li>
+        <li><span>Pagamento</span><span id="sumPayment" class="placeholder">—</span></li>
+      </ul>
+
+      <div class="total"><span>Total</span><strong id="sumTotal">R$ 0,00</strong></div>
+
+      <div class="checklist">
+        <div class="checklist-title"><span>Campos obrigatórios</span><span id="checkCount">0/6</span></div>
+        <div class="progress"><div id="progressBar"></div></div>
+        <ul>
+          <li data-check="clientName">Nome</li>
+          <li data-check="clientGender">Gênero</li>
+          <li data-check="fruit">Fruta</li>
+          <li data-check="amount">Quantidade</li>
+          <li data-check="size">Tamanho</li>
+          <li data-check="paymentMethod">Pagamento</li>
+        </ul>
+      </div>
+
+      <button class="btn btn-primary" id="submitBtn" type="submit" form="orderForm" disabled>Adicionar pedido</button>
+      <button class="btn btn-link" id="resetBtn" type="button">Limpar pedido</button>
+      <button class="btn btn-primary" id="paymentOrderPage" type="submit">Fila de Pagamento</button>
+    
+    
+    <output  id="home-output"> Teste </output>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    // ===== Configuração =====
+    const API_BASE = 'http://127.0.0.1:3000';
+    const FRUITS_URL = `${API_BASE}/get-all-fruits`;
+    const CREATE_ORDER_URL = `${API_BASE}/create-new-order`;
+
+    const DEMO_FRUITS = [
+      { id: 'demo-1', fruitName: 'Limao',   price: 3.5, active: true },
+      { id: 'demo-2', fruitName: 'Laranja', price: 2.0, active: true },
+      { id: 'demo-3', fruitName: 'Abacaxi', price: 1.2, active: true },
+      { id: 'demo-4', fruitName: 'Manga',   price: 5.0, active: false },
+    ];
+
+    const EMOJIS = {
+      limao: '🍋', laranja: '🍊', abacaxi: '🍍', manga: '🥭', maca: '🍎', banana: '🍌',
+      uva: '🍇', morango: '🍓', melancia: '🍉', pera: '🍐', kiwi: '🥝', coco: '🥥',
+      pessego: '🍑', cereja: '🍒', melao: '🍈', mirtilo: '🫐', tomate: '🍅',
+    };
+
+    const PAYMENT_LABELS = {
+      'PIX': 'PIX', 'CARTAO DEBITO': 'Cartão débito', 'CARTAO CREDITO': 'Cartão crédito',
+      'DINHEIRO': 'Dinheiro', 'CRYPTO': 'Crypto',
+    };
+
+    // ===== Estado =====
+    const state = { fruits: [], fruit: null, clientName: '', clientGender: '', amount: 1, size: '', paymentMethod: '' };
+
+    // ===== Utilitários =====
+    const $ = (sel) => document.querySelector(sel);
+    const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    const normalizeText = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const emojiFor = (name) => EMOJIS[normalizeText(name)] ?? '🧺';
+
+    function toast(message, type = 'ok') {
+      const el = $('#toast');
+      el.textContent = message;
+      el.className = `toast show ${type === 'error' ? 'error' : ''}`;
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 3800);
+    }
+
+    function setApiStatus(ok, text) {
+      $('#apiDot').className = `dot ${ok ? 'ok' : 'err'}`;
+      $('#apiText').textContent = text;
+    }
+
+    // Aceita os formatos de resposta usados no projeto:
+    // array, { fruits }, { artifact }, { data }, ToolMessage serializado ({ kwargs: { artifact, content } })
+    // e content em texto JSON (ex: '{"success":true,"fruits":[...]}')
+    const looksLikeFruit = (f) =>
+      f && typeof f === 'object' && ('fruitName' in f || 'fruit_name' in f || 'nome' in f || 'name' in f);
+
+    function findFruitList(payload, depth = 0) {
+      if (depth > 5 || payload == null) return [];
+      if (Array.isArray(payload)) return payload;
+
+      if (typeof payload === 'string') {
+        try { return findFruitList(JSON.parse(payload), depth + 1); } catch { return []; }
+      }
+
+      if (typeof payload === 'object') {
+        // Primeiro as chaves conhecidas, depois qualquer outra (ex: { callTool: { kwargs: { artifact } } })
+        const preferred = ['fruits', 'artifact', 'data', 'records', 'kwargs', 'callTool', 'content'];
+        const others = Object.keys(payload).filter((k) => !preferred.includes(k));
+
+        for (const key of [...preferred, ...others]) {
+          if (payload[key] == null) continue;
+          const found = findFruitList(payload[key], depth + 1);
+          if (found.length && found.some(looksLikeFruit)) return found;
+        }
+      }
+      return [];
+    }
+
+    function extractFruits(payload) {
+      const list = findFruitList(payload);
+
+      return list.map((f) => ({
+        id: f.id ?? f.fruitName ?? f.fruit_name,
+        name: f.fruitName ?? f.fruit_name ?? f.nome ?? f.name ?? 'Sem nome',
+        price: Number(f.price ?? f.valor ?? 0),
+        active: f.active === true || f.active === 'true' || f.active === 1,
+      }));
+    }
+
+    // ===== Frutas =====
+    function renderSkeleton() {
+      $('#fruitArea').innerHTML = `<div class="fruit-grid">${'<div class="skeleton"></div>'.repeat(4)}</div>`;
+    }
+
+    function renderFruitState(title, text, withActions) {
+      $('#fruitArea').innerHTML = `
+        <div class="state-box">
+          <strong>${title}</strong>${text}
+          ${withActions ? `<div class="actions">
+            <button type="button" class="btn btn-ghost" id="retryBtn">Tentar novamente</button>
+            <button type="button" class="btn btn-ghost" id="demoBtn">Usar dados de exemplo</button>
+          </div>` : ''}
+        </div>`;
+      if (withActions) {
+        $('#retryBtn').addEventListener('click', loadFruits);
+        $('#demoBtn').addEventListener('click', () => {
+          state.fruits = extractFruits(DEMO_FRUITS).filter((f) => f.active);
+          setApiStatus(false, 'Modo demonstração');
+          renderFruits();
+        });
+      }
+    }
+
+    function renderFruits() {
+      const term = normalizeText($('#fruitSearch').value);
+      const visible = state.fruits.filter((f) => normalizeText(f.name).includes(term));
+
+      if (state.fruits.length === 0) {
+        renderFruitState('Nenhuma fruta disponível', 'Não há frutas com status ativo no momento.', false);
+        return;
+      }
+      if (visible.length === 0) {
+        renderFruitState('Nada encontrado', `Nenhuma fruta corresponde a “${$('#fruitSearch').value}”.`, false);
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'fruit-grid';
+
+      visible.forEach((fruit, i) => {
+        const id = `fruit-${i}`;
+        const card = document.createElement('div');
+        card.className = 'fruit-card';
+        card.innerHTML = `
+          <input type="radio" name="fruit" id="${id}" />
+          <label for="${id}" style="animation-delay:${i * 50}ms">
+            <span class="fruit-check">✓</span>
+            <span class="fruit-emoji"></span>
+            <h3></h3>
+            <span class="fruit-price"></span>
+          </label>`;
+        // textContent evita injeção de HTML vindo da API
+        card.querySelector('.fruit-emoji').textContent = emojiFor(fruit.name);
+        card.querySelector('h3').textContent = fruit.name;
+        card.querySelector('.fruit-price').textContent = `${brl.format(fruit.price)} / unidade`;
+
+        const input = card.querySelector('input');
+        input.checked = state.fruit?.id === fruit.id;
+        input.addEventListener('change', () => { state.fruit = fruit; updateSummary(); });
+
+        grid.appendChild(card);
+      });
+
+      $('#fruitArea').replaceChildren(grid);
+    }
+
+    async function loadFruits() {
+      renderSkeleton();
+      setApiStatus(false, 'Conectando à API…');
+      $('#apiDot').className = 'dot';
+
+      try {
+        const res = await fetch(FRUITS_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        const allFruits = extractFruits(payload);
+
+        console.log('[get-all-fruits] resposta da API:', payload);
+        console.log('[get-all-fruits] frutas encontradas:', allFruits);
+
+        state.fruits = allFruits.filter((f) => f.active === true);
+
+        if (allFruits.length === 0) {
+          setApiStatus(false, 'Resposta sem frutas');
+          renderFruitState(
+            'A API respondeu, mas nenhuma fruta foi encontrada na resposta',
+            'Abra o console do navegador (F12) para ver o formato que a API retornou.',
+            true
+          );
+          return;
+        }
+        setApiStatus(true, `API conectada · ${state.fruits.length} frutas disponíveis`);
+        renderFruits();
+      } catch (err) {
+        console.error('[get-all-fruits]', err);
+        setApiStatus(false, 'API indisponível');
+        renderFruitState(
+          'Não foi possível carregar as frutas',
+          `Verifique se a API está rodando em ${API_BASE} e se o CORS está liberado.`,
+          true
+        );
+      }
+    }
+
+    // ===== Resumo =====
+    function setRow(id, value, label = value) {
+      const el = $(id);
+      el.textContent = value ? label : '—';
+      el.classList.toggle('placeholder', !value);
+    }
+
+    function getChecks() {
+      return {
+        clientName: state.clientName.trim().length > 0,
+        clientGender: !!state.clientGender,
+        fruit: !!state.fruit,
+        amount: Number.isInteger(state.amount) && state.amount >= 1,
+        size: !!state.size,
+        paymentMethod: !!state.paymentMethod,
+      };
+    }
+
+    let lastTotal = 0;
+    function updateSummary() {
+      const { fruit, amount } = state;
+
+      // Fruta
+      $('#sumFruitBox').classList.toggle('empty', !fruit);
+      $('#sumEmoji').textContent = fruit ? emojiFor(fruit.name) : '🧺';
+      $('#sumFruit').textContent = fruit ? fruit.name : 'Nenhuma fruta selecionada';
+      $('#sumUnit').textContent = fruit ? `${brl.format(fruit.price)} por unidade` : '';
+
+      // Linhas
+      setRow('#sumClient', state.clientName.trim());
+      setRow('#sumGender', state.clientGender);
+      $('#sumAmount').textContent = `${amount} ${amount === 1 ? 'unidade' : 'unidades'}`;
+      setRow('#sumSize', state.size, state.size === 'P' ? 'P · Pequeno' : 'M · Médio');
+      setRow('#sumPayment', state.paymentMethod, PAYMENT_LABELS[state.paymentMethod]);
+
+      // Total
+      const total = fruit ? fruit.price * amount : 0;
+      const totalEl = $('#sumTotal');
+      totalEl.textContent = brl.format(total);
+      if (total !== lastTotal) {
+        totalEl.classList.remove('bump'); void totalEl.offsetWidth; totalEl.classList.add('bump');
+        lastTotal = total;
+      }
+
+      // Checklist
+      const checks = getChecks();
+      const done = Object.values(checks).filter(Boolean).length;
+      const totalChecks = Object.keys(checks).length;
+      document.querySelectorAll('[data-check]').forEach((li) => li.classList.toggle('done', checks[li.dataset.check]));
+      $('#checkCount').textContent = `${done}/${totalChecks}`;
+      $('#progressBar').style.width = `${(done / totalChecks) * 100}%`;
+      $('#summarySub').textContent = done === totalChecks
+        ? 'Tudo pronto! Confira e confirme o pedido.'
+        : `Faltam ${totalChecks - done} ${totalChecks - done === 1 ? 'campo' : 'campos'} obrigatórios`;
+
+      $('#submitBtn').disabled = done !== totalChecks;
+      $('#qtyMinus').disabled = amount <= 1;
+      $('#qtyPlus').disabled = amount >= 99;
+    }
+
+    // ===== Quantidade =====
+    function setAmount(value) {
+      const n = Math.min(99, Math.max(1, Math.floor(Number(value) || 1)));
+      state.amount = n;
+      $('#amount').value = n;
+      updateSummary();
+    }
+
+    // ===== Eventos =====
+    $('#clientName').addEventListener('input', (e) => { state.clientName = e.target.value; updateSummary(); });
+    $('#fruitSearch').addEventListener('input', renderFruits);
+    $('#qtyMinus').addEventListener('click', () => setAmount(state.amount - 1));
+    $('#qtyPlus').addEventListener('click', () => setAmount(state.amount + 1));
+    $('#amount').addEventListener('change', (e) => setAmount(e.target.value));
+    $('#amount').addEventListener('input', (e) => {
+      const n = Math.floor(Number(e.target.value));
+      if (n >= 1 && n <= 99) { state.amount = n; updateSummary(); }
+    });
+
+    document.querySelectorAll('input[name="clientGender"], input[name="size"], input[name="paymentMethod"]').forEach((input) => {
+      input.addEventListener('change', (e) => { state[e.target.name] = e.target.value; updateSummary(); });
+    });
+
+    function resetForm() {
+      $('#orderForm').reset();
+      Object.assign(state, { fruit: null, clientName: '', clientGender: '', amount: 1, size: '', paymentMethod: '' });
+      $('#amount').value = 1;
+      renderFruits();
+      updateSummary();
+    }
+    $('#resetBtn').addEventListener('click', resetForm);
+
+    // ===== Envio do pedido =====
+    
+
+    // ===== Início =====
+    updateSummary();
+    loadFruits();
+  </script>
+
+  <script type="module" src="../../dist/scripts/home-script.js"> </script>
+</body>

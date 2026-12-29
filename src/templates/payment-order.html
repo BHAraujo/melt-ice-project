@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fila de pagamento</title>
+<meta name="claude:search" content="Fila de pagamento de pedidos da loja Pomar, em estilo kanban com as colunas Pending e Paid. Cada pedido é um card com cliente, gênero, quantidade, tamanho e forma de pagamento, e botões para marcar como pago ou cancelar. Visual creme com verde-escuro e dourado. Payment queue, order board.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f5f2eb;--card:#fffefa;--ink:#202a23;--mute:#666b62;--line:#e2dfd5;--green:#385b43;--mint:#e3ebe4;--dark:#202a23;--dark2:#2d3730;--soft:#b3bbb3;--gold:#dba54c;--red:#a83a2c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+p,dl,dd{margin:0}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:12px;cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:12px;padding:16px max(16px,2vw);border-bottom:1px solid var(--line)}
+header svg{width:40px;height:40px;flex:none}
+header b{font:600 22px Fraunces,Georgia,serif}
+main{max-width:1080px;margin:auto;padding:36px 16px 110px}
+.intro{margin-bottom:28px}
+.intro h1{font-size:clamp(32px,5vw,42px);margin-bottom:8px}
+.intro p{color:var(--mute);font-size:17px;max-width:46ch}
+.update{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--mint);color:var(--green)}
+.update:hover{background:#d5e2d7}
+
+.update svg{width:18px;height:18px}
+.update.loading svg{animation:spin .5s linear infinite}
+.order-css:hover{background:#d5e2d7}
+.order-css{margin-left:auto;display:flex;width:fit-content;align-items:center;gap:8px;background:var(--gold);color:var(--green)}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<header>
+  <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#385b43"/><path d="M10 27C9 15 18 10 31 11c0 12-7 19-17 17" fill="#a9cf74"/><path d="M9 31c4-7 9-11 15-14" fill="none" stroke="#fffefa" stroke-width="2" stroke-linecap="round"/></svg>
+  <b>Melt Ice Fruit</b>
+
+
+</header>
+
+   <form id="order-progress-form">  
+    <button type="button" class="order-css" id="order-progress-page" data-testid="order-progress-page">
+      
+        <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/>
+        <path d="M21 3v5h-5"/>
+      </svg>
+        <b>Fila de Pedidos ➜ </b>
+      </button>
+  </form>
+<main>
+
+  
+
+  
+  <div class="intro">
+    
+    <h1>Fila de pagamento</h1>
+    <p>Confirme o pagamento ou cancele cada pedido.</p>
+
+  <form id="synchronize-payments-form">  
+    <button type="button" class="update" id="synchronize-payments" data-testid="synchronize-payments">
+      
+        <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/>
+        <path d="M21 3v5h-5"/>
+      </svg>
+        Sincronizar Pagamentos
+      </button>
+  </form>
+
+</div>
+
+<div>
+
+
+</div>
+
+
+
+<style>
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
+.col{border-radius:20px;padding:26px;border:1px solid var(--line);background:#edeae1}
+.col-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.col-head h2{font-size:25px}
+.count{background:var(--mint);color:var(--green);font-weight:600;font-size:14px;border-radius:99px;padding:4px 12px;white-space:nowrap}
+.paid{background:radial-gradient(circle at 92% 0,#51492f,transparent 230px) var(--dark);border-color:var(--dark);color:#fff;box-shadow:0 18px 40px #202a2333}
+.paid .count{background:var(--gold);color:var(--dark)}
+.list{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 14px #202a230d;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.card h3{font-size:21px;overflow-wrap:anywhere;margin-bottom:8px}
+.card dl div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.card dt{color:var(--mute)}
+.card dd{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.actions button{flex:1 1 110px}
+.pay{background:var(--gold);color:var(--dark)}
+.pay:hover:enabled{background:#e5b461}
+.cancel{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1px currentColor}
+.cancel:hover{background:#a83a2c14}
+.paid .card{background:var(--dark2);border-color:#ffffff12;box-shadow:none}
+.paid .card dl div{border-color:#ffffff14}
+.paid .card dt{color:var(--soft)}
+.paid .pay{background:#46513f;color:#e9d3a4}
+.paid .cancel{color:#f0b0a5}
+.paid .cancel:hover{background:#f0b0a51a}
+.empty{border:1px dashed #bdb9ac;border-radius:14px;padding:34px 18px;text-align:center;color:var(--mute)}
+.paid .empty{border-color:#ffffff33;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 18px;box-shadow:0 12px 36px #202a2340}
+.toast[hidden]{display:none}
+.toast span{overflow-wrap:anywhere}
+.toast button{background:var(--mint);color:var(--green);flex:none}
+@media(max-width:620px){.board{grid-template-columns:minmax(0,1fr);gap:20px}.col{padding:18px}}
+</style>
+  <div class="board">
+    <section class="col" aria-labelledby="h-pending">
+      <div class="col-head"><h2 id="h-pending">Pending</h2><span class="count" id="count-Pending"></span></div>
+      <div class="list" id="list-Pending"></div>
+    </section>
+    <section class="col paid" aria-labelledby="h-paid">
+      <div class="col-head"><h2 id="h-paid">Paid</h2><span class="count" id="count-Paid"></span></div>
+      <div class="list" id="list-Paid"></div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast" hidden><span id="toast-text" role="status"></span><button id="undo" type="button">Desfazer</button></div>
+
+<output  id="payment-order-output"> Teste </output>
+
+<script type="module" src="../../dist/scripts/payment-order-script.js"> </script>
+<form id="orderForm" novalidate> </form>
+
+
+
+<script>
+{
+  
+
+  const orders = JSON.parse(sessionStorage.getItem('paymentAsPendingList') ?? '[]');
+
+
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '—').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const icons = { 'PIX': '⚡', 'Dinheiro': '💵', 'Cartão débito': '💳', 'Cartão crédito': '💳', 'Crypto': '🪙' };
+  const emptyText = { Pending: 'Nenhum pagamento pendente', Paid: 'Nenhum pedido pago ainda' };
+  let last = null, timer;
+
+  function card(o, i) {
+    const paid = o.paymentStatus === 'Paid';
+    const rows = [
+      ['Fruta', o.fruitName],  
+      ['Quantidade', `${o.amount} ${o.amount === 1 ? 'unidade' : 'unidades'}`],
+      ['Total', o.totalPrice],  
+      ['Gênero', o.clientGender],
+      ['Tamanho', o.sizeOrder],
+      ['Pagamento', `${icons[o.paymentMethod] ?? ''} ${o.paymentMethod}`.trim()],
+      ['Status', o.paymentStatus],
+      ['Data pedido', o.createdDate]
+      
+    ];
+    
+    return `<article class="card" id="order-${i}" data-testid="order-card" tabindex="-1">
+      <h3>${esc(o.clientName)}</h3>
+      <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <div class="actions">
+        <button type="button" class="pay" onclick="updateStatusPayment(${i})"  data-i="${i}" data-status="Paid" data-testid="btn-paid" ${paid ? 'disabled' : ''}>${paid ? '✓ Paid' : 'Paid'}</button>
+        <button type="button" class="cancel" onclick="cancelOrder(${i})" data-testid="btn-cancel"> Cancelar</button>
+      </div>
+    </article>`;
+
+
+  }
+
+  function cancelOrder() {
+
+    window.cancelOrder = i => {
+    orders.splice(i, 1); // remove o objeto inteiro pelo índice
+    sessionStorage.setItem('paymentAsPendingList', JSON.stringify(orders)); // grava a lista sem ele
+    clearTimeout(timer);
+    $('toast').hidden = true; // esconde um "Desfazer" antigo, que apontaria para o índice errado
+    location.reload();
+    render(); // redesenha os cards com os índices novos
+    };
+    
+  }
+
+
+  function updateStatusPayment(i) {
+    orders[i].paymentStatus = 'Paid';
+    sessionStorage.setItem('paymentAsPendingList', JSON.stringify(orders)); // grava a lista sem ele
+    clearTimeout(timer);
+    $('toast').hidden = true; // esconde um "Desfazer" antigo, que apontaria para o índice errado
+    location.reload();
+    render(); // redesenha os cards com os índices novos
+        
+  }
+ 
+    
+
+  function render() {
+    for (const status of ['Pending', 'Paid']) {
+      const items = orders.map((o, i) => [o, i]).filter(([o]) => o.paymentStatus === status);
+      $('list-' + status).innerHTML = items.map(([o, i]) => card(o, i)).join('') || `<p class="empty">${emptyText[status]}</p>`;
+      $('count-' + status).textContent = `${items.length} ${items.length === 1 ? 'pedido' : 'pedidos'}`;
+    }
+  }
+
+  function setStatus(i, status) {
+    last = { i, status: orders[i].paymentStatus };
+    orders[i].paymentStatus = status; // aqui entra a chamada PATCH/DELETE para a API
+    render();
+    $('toast-text').textContent = `${orders[i].clientName}: ${status === 'Paid' ? 'pagamento confirmado' : 'pedido cancelado'}`;
+    $('toast').hidden = false;
+    $('order-' + i)?.focus({ preventScroll: true });
+    clearTimeout(timer);
+    timer = setTimeout(() => { $('toast').hidden = true; }, 8000);
+  }
+
+  document.querySelector('.board').addEventListener('click', e => {
+    const b = e.target.closest('button[data-status]');
+    if (b) setStatus(+b.dataset.i, b.dataset.status);
+  });
+  $('undo').addEventListener('click', () => {
+    clearTimeout(timer);
+    orders[last.i].paymentStatus = last.status;
+    $('toast').hidden = true;
+    render();
+    $('order-' + last.i)?.focus({ preventScroll: true });
+  });
+
+  render();
+}
+</script>
+</body>
+</html>

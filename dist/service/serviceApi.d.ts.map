@@ -1,0 +1,1 @@
+{"version":3,"file":"serviceApi.d.ts","sources":["../../src/service/serviceApi.ts"],"names":[],"mappings":"AACA,OAAO,KAAK,EAAE,KAAK,EAAE,MAAM,uCAAuC,CAAC;AAEnE,qBAAa,UAAU;IACnB,OAAO,CAAC,OAAO,CAAY;IAE3B,YAAY,OAAO,EAAE,MAAM,EAE1B;IAEI,SAAS,CAAC,KAAK,EAAE,KAAK,mBAW1B;IAGK,yBAAyB,CAAC,eAAe,EAAE,MAAM,EAAE,mBAAmB,EAAE,MAAM,mBAWnF;CAEJ"}

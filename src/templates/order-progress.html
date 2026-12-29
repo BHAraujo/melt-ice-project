@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fila de pedidos</title>
+<meta name="claude:search" content="Fila de pedidos da loja Melt Ice Fruit, em estilo kanban com as colunas Wait, Doing e Done. Cada pedido é um card com os dados do cliente e botões para mudar de etapa ou cancelar. Visual creme com verde-escuro e dourado. Order progress board, preparation queue.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f5f2eb;--card:#fffefa;--ink:#202a23;--mute:#666b62;--line:#e2dfd5;--green:#385b43;--mint:#e3ebe4;--dark:#202a23;--dark2:#2d3730;--soft:#b3bbb3;--gold:#dba54c;--red:#a83a2c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+p,dl,dd{margin:0}
+button,.nav{font:600 15px Inter,system-ui,sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:12px;cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px max(16px,2vw);border-bottom:1px solid var(--line)}
+header svg{width:40px;height:40px;flex:none}
+header b{font:600 22px Fraunces,Georgia,serif}
+.nav{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--dark);text-decoration:none}
+.nav:hover{background:#e5b461}
+main{max-width:1320px;margin:auto;padding:36px 16px 110px}
+.intro{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:28px}
+.intro h1{font-size:clamp(32px,5vw,42px);margin-bottom:8px}
+.intro p{color:var(--mute);font-size:17px}
+.sync{background:var(--mint);color:var(--green)}
+.sync:hover{background:#d5e2d7}
+</style>
+<header>
+  <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#385b43"/><path d="M10 27C9 15 18 10 31 11c0 12-7 19-17 17" fill="#a9cf74"/><path d="M9 31c4-7 9-11 15-14" fill="none" stroke="#fffefa" stroke-width="2" stroke-linecap="round"/></svg>
+  <b>Melt Ice Fruit</b>
+  <a class="nav" href="../templates/payment-order.html" data-testid="btn-payment-queue"><span aria-hidden="true">←</span> Fila de Pagamento</a>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <h1>Fila de pedidos</h1>
+      <p>Acompanhe o preparo e mude a etapa de cada pedido.</p>
+    </div>
+    <button type="button" class="sync"  id="synchronize-orders" data-testid="synchronize-orders">Sincronizar Pedidos</button>
+  </div>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
+.col{border-radius:20px;padding:22px;border:1px solid var(--line);background:#edeae1}
+.col-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.col-head h2{font-size:25px}
+.count{background:var(--mint);color:var(--green);font-weight:600;font-size:14px;border-radius:99px;padding:4px 12px;white-space:nowrap}
+.doing{background:#f3e2c0;border-color:#e8d2a6}
+.doing .count{background:var(--card);color:var(--ink)}
+.done{background:radial-gradient(circle at 92% 0,#51492f,transparent 230px) var(--dark);border-color:var(--dark);color:#fff;box-shadow:0 18px 40px #202a2333}
+.done .count{background:var(--gold);color:var(--dark)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 14px #202a230d}
+.card h3{font-size:21px;overflow-wrap:anywhere;margin-bottom:8px}
+.card dl div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.card dt{color:var(--mute)}
+.card dd{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.steps button{padding:0 4px;background:var(--mint);color:var(--green)}
+.steps button:hover:enabled{background:#d0dfd3}
+.steps button:disabled{background:var(--gold);color:var(--dark)}
+.cancel{width:100%;margin-top:10px;background:transparent;color:var(--red);box-shadow:inset 0 0 0 1px currentColor}
+.cancel:hover{background:#a83a2c14}
+.done :focus-visible{outline-color:var(--gold)}
+.done .card{background:var(--dark2);border-color:#ffffff12;box-shadow:none}
+.done .card dl div{border-color:#ffffff14}
+.done .card dt{color:var(--soft)}
+.done .steps button:enabled{background:#435047;color:#e8efe9}
+.done .steps button:hover:enabled{background:#516056}
+.done .cancel{color:#f0b0a5}
+.done .cancel:hover{background:#f0b0a51a}
+.empty{grid-column:1/-1;border:1px dashed #aaa593;border-radius:14px;padding:34px 18px;text-align:center;color:#5d6259}
+.done .empty{border-color:#ffffff33;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 18px;box-shadow:0 12px 36px #202a2340}
+.toast[hidden]{display:none}
+.toast span{overflow-wrap:anywhere}
+.toast button{background:var(--mint);color:var(--green);flex:none}
+@media(max-width:940px){.board{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.col{padding:16px}.nav{margin-left:0;width:100%;justify-content:center}}
+</style>
+  <div class="board">
+    <section class="col" aria-labelledby="h-wait">
+      <div class="col-head"><h2 id="h-wait">Wait</h2><span class="count" id="count-Wait"></span></div>
+      <div class="list" id="list-Wait"></div>
+    </section>
+    <section class="col doing" aria-labelledby="h-doing">
+      <div class="col-head"><h2 id="h-doing">Doing</h2><span class="count" id="count-Doing"></span></div>
+      <div class="list" id="list-Doing"></div>
+    </section>
+    <section class="col done" aria-labelledby="h-done">
+      <div class="col-head"><h2 id="h-done">Done</h2><span class="count" id="count-Done"></span></div>
+      <div class="list" id="list-Done"></div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast" hidden><span id="toast-text" role="status"></span><button type="button" onclick="undoCancel()">Desfazer</button></div>
+
+  <output  id="order-progress-output"> Teste </output>
+
+
+    <form id="orderForm" novalidate> </form>
+
+<script>
+{
+  const KEY = 'paymentAsPaidList'; // mesma lista da Fila de pagamento
+  const STEPS = ['Wait', 'Doing', 'Done'];
+
+  // Cada item salvo pode ser um texto JSON com a lista em kwargs.artifact.
+  // Aqui tudo vira uma lista simples de pedidos.
+  function toOrders(item) {
+    const data = typeof item === 'string' ? JSON.parse(item) : item;
+    if (Array.isArray(data)) return data.flatMap(toOrders);
+    if (data?.kwargs) return toOrders(data.kwargs.artifact ?? []);
+    return data ? [data] : [];
+  }
+
+  function load() {
+    try { return toOrders(sessionStorage.getItem(KEY) ?? '[]'); }
+    catch (e) { console.error('Lista inválida no sessionStorage', e); return null; }
+  }
+  function save() {
+    try { sessionStorage.setItem(KEY, JSON.stringify(orders)); } catch (e) { console.warn('Não foi possível salvar', e); }
+  }
+
+  let orders = load() ?? [];
+  let removed = null, timer;
+
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '—').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const icons = { 'PIX': '⚡', 'Dinheiro': '💵', 'Cartão débito': '💳', 'Cartão crédito': '💳', 'Crypto': '🪙' };
+  const emptyText = { Wait: 'Nenhum pedido em espera', Doing: 'Nenhum pedido em preparo', Done: 'Nenhum pedido concluído' };
+  // Pedido sem orderProgressStatus começa em Wait
+  const stepOf = o => STEPS.includes(o.orderProgressStatus) ? o.orderProgressStatus : 'Wait';
+
+  function card(o, i) {
+    const step = stepOf(o);
+    const rows = [
+      ['Fruta', o.fruitName],
+      ['Total R$', o.total],
+      ['Quantidade', `${o.amount} ${o.amount === 1 ? 'unidade' : 'unidades'}`],
+      ['Tamanho', o.sizeOrder],
+      ['Gênero', o.clientGender],
+      ['Pagamento', `${icons[o.paymentMethod] ?? ''} ${o.paymentMethod}`.trim()],
+      ['Status pagamento', o.paymentStatus],
+      ['Data pedido', o.createdDate]
+    ];
+
+    return `<article class="card" id="order-${i}" data-testid="order-card" tabindex="-1">
+      <h3>${esc(o.clientName)}</h3>
+      <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <div class="steps">${STEPS.map(s => `
+        <button type="button" onclick="moveOrder(${i}, '${s}')" data-testid="btn-${s.toLowerCase()}" ${s === step ? 'disabled aria-current="step"' : ''}>${s}</button>`).join('')}
+      </div>
+      <button type="button" class="cancel" onclick="cancelOrder(${i})" data-testid="btn-cancel" aria-label="Cancelar pedido de ${esc(o.clientName)}">Cancelar</button>
+    </article>`;
+  }
+
+  function render() {
+    for (const step of STEPS) {
+      const items = orders.map((o, i) => [o, i]).filter(([o]) => stepOf(o) === step);
+      $('list-' + step).innerHTML = items.map(([o, i]) => card(o, i)).join('') || `<p class="empty">${emptyText[step]}</p>`;
+      $('count-' + step).textContent = `${items.length} ${items.length === 1 ? 'pedido' : 'pedidos'}`;
+    }
+  }
+
+  function hideToast() {
+    clearTimeout(timer);
+    $('toast').hidden = true;
+  }
+
+  // Wait / Doing / Done: grava o orderProgressStatus do pedido
+  window.moveOrder = (i, step) => {
+    orders[i].orderProgressStatus = step;
+    save();
+    render();
+    $('order-' + i).focus({ preventScroll: true });
+  };
+
+  // Cancelar: remove o objeto inteiro da lista
+  window.cancelOrder = i => {
+    removed = { i, order: orders.splice(i, 1)[0] };
+    save();
+    render();
+    hideToast();
+    $('toast-text').textContent = `${removed.order.clientName}: pedido cancelado`;
+    $('toast').hidden = false;
+    timer = setTimeout(hideToast, 8000);
+  };
+
+  window.undoCancel = () => {
+    orders.splice(removed.i, 0, removed.order);
+    save();
+    render();
+    hideToast();
+  };
+
+  // Sincronizar: lê o sessionStorage de novo
+  window.syncOrders = () => {
+    orders = load() ?? orders;
+    hideToast();
+    render();
+  };
+
+  render();
+}
+</script>
+    <script type="module" src="../../dist/scripts/order-progress-script.js"> </script>
+</body>
+</html>
