@@ -4,5 +4,6 @@ export declare class ServiceApi {
     constructor(baseUrl: string);
     saveOrder(order: Order): Promise<string>;
     updateOrderProgressStatus(orderProgressId: string, orderProgressStatus: string): Promise<string>;
+    getAllOrderAsPaidCurrentDay(): Promise<string>;
 }
 //# sourceMappingURL=serviceApi.d.ts.map

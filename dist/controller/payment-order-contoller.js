@@ -13,6 +13,7 @@ export class PaymentOrderController {
             // Save all date into Neo4j
             const getPaymentsAsPending = JSON.parse(sessionStorage.getItem('paymentAsPendingList'));
             const paidOrders = getPaymentsAsPending.filter(order => order.paymentStatus === 'Paid');
+            const pendingOrder = paidOrders.filter(order => order.paymentStatus === 'Pending');
             const responses = await Promise.all(paidOrders.map(order => this.serviceApi.saveOrder({
                 clientName: order.clientName,
                 clientGender: order.clientGender,
@@ -24,8 +25,12 @@ export class PaymentOrderController {
                 createdDate: brToISO(order.createdDate),
                 sizeOrder: order.sizeOrder
             })));
-            sessionStorage.setItem('paymentAsPaidList', JSON.stringify(responses));
-            // console.log(responses)
+            this.view.setOutputPrompt(JSON.stringify(responses));
+            this.view.setStatusSyncLabel(`Pagamentos Sincronizados: ${JSON.stringify(responses)}`);
+            sessionStorage.setItem('paymentAsPendingList', JSON.stringify(pendingOrder));
+            //Get all data current day on Neo4j
+            const allOrderOnNeo4jAsPaidCurrentDay = await this.serviceApi.getAllOrderAsPaidCurrentDay();
+            sessionStorage.setItem('allOrderOnNeo4jAsPaidCurrentDay', JSON.stringify(allOrderOnNeo4jAsPaidCurrentDay));
         });
     }
     async orderProgressPageRedirect() {

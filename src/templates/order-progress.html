@@ -35,7 +35,7 @@ main{max-width:1320px;margin:auto;padding:36px 16px 110px}
 </style>
 <header>
   <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#385b43"/><path d="M10 27C9 15 18 10 31 11c0 12-7 19-17 17" fill="#a9cf74"/><path d="M9 31c4-7 9-11 15-14" fill="none" stroke="#fffefa" stroke-width="2" stroke-linecap="round"/></svg>
-  <b>Melt Ice Fruit</b>
+  <a href="../templates/home.html"> <b>Melt Ice Fruit</b></a>
   <a class="nav" href="../templates/payment-order.html" data-testid="btn-payment-queue"><span aria-hidden="true">←</span> Fila de Pagamento</a>
 </header>
 <main>
@@ -45,6 +45,7 @@ main{max-width:1320px;margin:auto;padding:36px 16px 110px}
       <p>Acompanhe o preparo e mude a etapa de cada pedido.</p>
     </div>
     <button type="button" class="sync"  id="synchronize-orders" data-testid="synchronize-orders">Sincronizar Pedidos</button>
+    <span class="tag" id="status-sync-label" data-testid="sync-label">Aguardando sincronização</span>
   </div>
 
 <style>
@@ -110,16 +111,17 @@ main{max-width:1320px;margin:auto;padding:36px 16px 110px}
 
 <script>
 {
-  const KEY = 'paymentAsPaidList'; // mesma lista da Fila de pagamento
+  const KEY = 'allOrderOnNeo4jAsPaidCurrentDay'; // mesma lista da Fila de pagamento
   const STEPS = ['Wait', 'Doing', 'Done'];
 
-  // Cada item salvo pode ser um texto JSON com a lista em kwargs.artifact.
-  // Aqui tudo vira uma lista simples de pedidos.
+  // O sessionStorage pode ter texto JSON dentro de texto JSON, com a lista em
+  // callTool.kwargs.artifact. Aqui tudo vira uma lista simples de pedidos.
   function toOrders(item) {
-    const data = typeof item === 'string' ? JSON.parse(item) : item;
-    if (Array.isArray(data)) return data.flatMap(toOrders);
-    if (data?.kwargs) return toOrders(data.kwargs.artifact ?? []);
-    return data ? [data] : [];
+    if (typeof item === 'string') return toOrders(JSON.parse(item));
+    if (Array.isArray(item)) return item.flatMap(toOrders);
+    if (item?.callTool) return toOrders(item.callTool);
+    if (item?.kwargs) return toOrders(item.kwargs.artifact ?? []);
+    return item ? [item] : [];
   }
 
   function load() {
@@ -140,26 +142,26 @@ main{max-width:1320px;margin:auto;padding:36px 16px 110px}
   // Pedido sem orderProgressStatus começa em Wait
   const stepOf = o => STEPS.includes(o.orderProgressStatus) ? o.orderProgressStatus : 'Wait';
 
-  function card(o, i) {
-    const step = stepOf(o);
+  function card(order, i) {
+    const step = stepOf(order);
     const rows = [
-      ['Fruta', o.fruitName],
-      ['Total R$', o.total],
-      ['Quantidade', `${o.amount} ${o.amount === 1 ? 'unidade' : 'unidades'}`],
-      ['Tamanho', o.sizeOrder],
-      ['Gênero', o.clientGender],
-      ['Pagamento', `${icons[o.paymentMethod] ?? ''} ${o.paymentMethod}`.trim()],
-      ['Status pagamento', o.paymentStatus],
-      ['Data pedido', o.createdDate]
+      ['Fruta', order.nomeFruta],
+      ['Total', order.valorTotal],
+      ['Quantidade', `${order.quantidade} ${Number(order.quantidade) === 1 ? 'unidade' : 'unidades'}`],
+      ['Tamanho', order.sizeOrder],
+      ['Gênero', order.generoClient],
+      ['Pagamento', `${icons[order.formaPagamento] ?? ''} ${order.formaPagamento ?? ''}`.trim()],
+      ['Status pagamento', order.statusPagamento],
+      ['Data pedido', order.dataHoraPagamento]
     ];
 
     return `<article class="card" id="order-${i}" data-testid="order-card" tabindex="-1">
-      <h3>${esc(o.clientName)}</h3>
+      <h3>${esc(order.nomeClient)}</h3>
       <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       <div class="steps">${STEPS.map(s => `
         <button type="button" onclick="moveOrder(${i}, '${s}')" data-testid="btn-${s.toLowerCase()}" ${s === step ? 'disabled aria-current="step"' : ''}>${s}</button>`).join('')}
       </div>
-      <button type="button" class="cancel" onclick="cancelOrder(${i})" data-testid="btn-cancel" aria-label="Cancelar pedido de ${esc(o.clientName)}">Cancelar</button>
+      <button type="button" class="cancel" onclick="cancelOrder(${i})" data-testid="btn-cancel" aria-label="Cancelar pedido de ${esc(order.nomeClient)}">Cancelar</button>
     </article>`;
   }
 
@@ -190,7 +192,7 @@ main{max-width:1320px;margin:auto;padding:36px 16px 110px}
     save();
     render();
     hideToast();
-    $('toast-text').textContent = `${removed.order.clientName}: pedido cancelado`;
+    $('toast-text').textContent = `${removed.order.nomeClient}: pedido cancelado`;
     $('toast').hidden = false;
     timer = setTimeout(hideToast, 8000);
   };

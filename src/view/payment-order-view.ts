@@ -3,14 +3,15 @@ export class PaymentOrderPageView {
     private promptOutput: HTMLOutputElement;
     private synchronizePayments: HTMLButtonElement
     private orderProgressPage: HTMLButtonElement
+    private statusSyncLabel: HTMLSpanElement
 
-     
-
+    
     constructor() {
         // this.form = document.querySelector<HTMLFormElement>('#orderForm')!;
         this.promptOutput = document.querySelector<HTMLOutputElement>('#payment-order-output')!;
         this.synchronizePayments = document.querySelector<HTMLButtonElement>('#synchronize-payments')!;
         this.orderProgressPage = document.querySelector<HTMLButtonElement>('#order-progress-page')!;
+        this.statusSyncLabel = document.querySelector<HTMLSpanElement>('#status-sync-label')!;
 
 
        
@@ -29,8 +30,13 @@ export class PaymentOrderPageView {
     }
 
     redirectOrderProgressPageButton(): HTMLButtonElement {
-    return this.orderProgressPage;
+         return this.orderProgressPage;
     }
+
+    setStatusSyncLabel(text: string) {
+        this.statusSyncLabel.textContent = text || '';
+    }
+
 
 
 } 

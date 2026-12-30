@@ -10,8 +10,11 @@ import { paymentOrderController, serviceApi } from "./home-script.js";
 
 const orderProgressView = new OrderProgressPageView()
 const orderProgressController = new OrderProgressController(orderProgressView, serviceApi)
-await orderProgressController.displayPrompt(JSON.stringify(sessionStorage.getItem('paymentAsPendingList')!))
+
+await orderProgressController.getallOrdersAsPaid()
+await orderProgressController.displayPrompt(JSON.stringify(sessionStorage.getItem('allOrderOnNeo4jAsPaidCurrentDay')!))
 await orderProgressController.synchronizeOrdersDataOnNeo4j()
+
 
 
 })();

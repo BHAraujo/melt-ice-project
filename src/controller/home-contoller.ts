@@ -62,7 +62,7 @@ export class HomePageController {
                 
             this.displayPrompt(JSON.stringify(this.paymentAsPendingList))
             
-        })
+        }) 
         
     } 
 

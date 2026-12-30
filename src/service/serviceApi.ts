@@ -35,6 +35,18 @@ export class ServiceApi {
         return data
     }
 
+     async getAllOrderAsPaidCurrentDay() {
+    
+        const response = await fetch(`${this.baseUrl}/get-all-order-by-current-date-as-paid`,
+                                   {
+                                    method: 'GET',                        
+                                    headers: { 'Content-Type': 'application/json' }
+                                });
+        const data = await response.text(); 
+     
+        return data
+    }
+
 }
 
 

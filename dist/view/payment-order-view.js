@@ -4,6 +4,7 @@ export class PaymentOrderPageView {
         this.promptOutput = document.querySelector('#payment-order-output');
         this.synchronizePayments = document.querySelector('#synchronize-payments');
         this.orderProgressPage = document.querySelector('#order-progress-page');
+        this.statusSyncLabel = document.querySelector('#status-sync-label');
     }
     // onFormSubmit(handler: (event: SubmitEvent) => void) {
     //     this.form.addEventListener('submit', handler)
@@ -16,6 +17,9 @@ export class PaymentOrderPageView {
     }
     redirectOrderProgressPageButton() {
         return this.orderProgressPage;
+    }
+    setStatusSyncLabel(text) {
+        this.statusSyncLabel.textContent = text || '';
     }
 }
 //# sourceMappingURL=payment-order-view.js.map
